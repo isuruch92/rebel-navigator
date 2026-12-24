@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {LocatorMapComponent} from "../locator-map/locator-map.component";
 import {Marker} from "../_model/marker.model";

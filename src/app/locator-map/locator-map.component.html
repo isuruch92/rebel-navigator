@@ -1,13 +1,20 @@
 <div id="openlayers-map">
-  <button
-    *ngIf="markedCount > 0"
-    class="clear-button"
-    mat-raised-button
-    color="primary"
-    (click)="clearAllSelection()"
-  >
-    Clear All Selection
-  </button>
+  <div class="map-actions">
+    <button type="button" class="location-button" mat-raised-button
+            [disabled]="locating()" [attr.aria-busy]="locating()" (click)="locate()">
+      <span class="material-icons" aria-hidden="true">{{ locating() ? 'hourglass_top' : 'my_location' }}</span>
+      <span aria-live="polite">{{ locating() ? 'Locating…' : 'Your location' }}</span>
+    </button>
+    <button
+      *ngIf="markedCount > 0"
+      class="clear-button"
+      mat-raised-button
+      color="primary"
+      (click)="clearAllSelection()"
+    >
+      Clear selection
+    </button>
+  </div>
 </div>
 <div id="marker-popup"></div>
 <ng-container *ngIf="mapClick$ | async"></ng-container>

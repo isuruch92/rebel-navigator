@@ -1,14 +1,8 @@
-<mat-toolbar class="navbar-container">
-  <img class="logo-image" [src]="logoUrl" [alt]="'logo'" />
+<header class="navbar-container">
+  <img [src]="logoUrl" alt="" width="32" height="32" />
   <span class="navbar-title">Rebel Navigator</span>
-  <span class="spacer"></span>
-  <mat-slide-toggle [formControl]="themeControl">
-    <mat-icon
-      class="dark-mode-icon"
-      aria-hidden="false"
-      aria-label="dark-mode icon"
-      fontIcon="dark_mode"
-    ></mat-icon>
-  </mat-slide-toggle>
-</mat-toolbar>
-<ng-container *ngIf="isChecked$ | async"></ng-container>
+  <button type="button" aria-label="Dark mode" [attr.aria-pressed]="dark"
+          [title]="dark ? 'Switch to light mode' : 'Switch to dark mode'" (click)="toggleTheme()">
+    <span class="material-icons" aria-hidden="true">{{ dark ? 'light_mode' : 'dark_mode' }}</span>
+  </button>
+</header>

@@ -1,50 +1,27 @@
-import { ChangeDetectionStrategy, Component, HostBinding } from "@angular/core";
-import { NavbarComponent } from "./navbar/navbar.component";
-import { MatSidenavModule } from "@angular/material/sidenav";
-import { StateService } from "./_service/state/state.service";
-import { OverlayContainer } from "@angular/cdk/overlay";
-import { Subject, takeUntil, tap } from "rxjs";
-import { AsyncPipe, NgIf } from "@angular/common";
+import { ChangeDetectionStrategy, Component, DOCUMENT, inject, OnDestroy } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { RouterOutlet } from "@angular/router";
+import { NavbarComponent } from "./navbar/navbar.component";
+import { StateService } from "./_service/state/state.service";
 
 @Component({
   selector: "app-root",
   templateUrl: "./app.component.html",
   styleUrls: ["./app.component.scss"],
-  standalone: true,
-  imports: [
-    RouterOutlet,
-    NavbarComponent,
-    MatSidenavModule,
-    AsyncPipe,
-    NgIf,
-  ],
+  imports: [RouterOutlet, NavbarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppComponent {
-  @HostBinding("class") className = "theme-light";
-  private darkClass = "theme-dark";
-  private lightClass = "theme-light";
-  private destroy$: Subject<void> = new Subject<void>();
+export class AppComponent implements OnDestroy {
+  private readonly body = inject(DOCUMENT).body;
 
-  public toggleChange$ = this.stateService.themeToggle$.pipe(
-    takeUntil(this.destroy$),
-    tap((event: any) => {
-      this.handleThemeChange(event);
-    })
-  );
+  constructor() {
+    // Material dialogs and snackbars are rendered outside app-root.
+    inject(StateService).themeToggle$.pipe(takeUntilDestroyed()).subscribe(dark => {
+      this.body.classList.toggle("theme-dark", dark);
+    });
+  }
 
-  constructor(
-    private stateService: StateService,
-    private overlay: OverlayContainer
-  ) {}
-
-  private handleThemeChange(checked: boolean) {
-    this.className = checked ? this.darkClass : this.lightClass;
-    if (checked) {
-      this.overlay.getContainerElement().classList.add(this.darkClass);
-    } else {
-      this.overlay.getContainerElement().classList.remove(this.darkClass);
-    }
+  ngOnDestroy() {
+    this.body.classList.remove("theme-dark");
   }
 }

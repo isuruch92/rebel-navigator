@@ -5,7 +5,10 @@ import {
   HostListener,
   Input,
   OnDestroy,
+  output,
+  signal,
 } from "@angular/core";
+import { fromLonLat } from "ol/proj";
 import { Map } from "ol";
 import VectorLayer from "ol/layer/Vector";
 import { Point } from "ol/geom";
@@ -32,6 +35,9 @@ import { MatButtonModule } from "@angular/material/button";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LocatorMapComponent implements AfterViewInit, OnDestroy {
+  readonly entityMarked = output<void>();
+  readonly locating = signal(false);
+  private locationRequest = 0;
   @Input() markers!: Marker[];
   private map: Map | undefined;
   private markerLayer!: VectorLayer<any>;
@@ -40,6 +46,9 @@ export class LocatorMapComponent implements AfterViewInit, OnDestroy {
   public mapClick$ = this.mapService.mapClick$.pipe(
     takeUntil(this.destroy$),
     tap((event: any) => {
+      // A manual pin takes precedence over a pending browser request.
+      this.locationRequest++;
+      this.locating.set(false);
       this.handleMapClick(event);
     })
   );
@@ -89,8 +98,64 @@ export class LocatorMapComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.locationRequest++;
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  locate(): void {
+    if (this.locating()) return;
+    if (!window.isSecureContext) {
+      this.locationError("Open this page over HTTPS to use your location.");
+      return;
+    }
+    if (!navigator.geolocation) {
+      this.locationError("Your browser doesn't support location access.");
+      return;
+    }
+
+    const request = ++this.locationRequest;
+    this.locating.set(true);
+    try {
+      navigator.geolocation.getCurrentPosition(
+        ({ coords: { longitude, latitude } }) => {
+          if (request !== this.locationRequest) return;
+          this.locating.set(false);
+          const clickedCoords = fromLonLat([longitude, latitude]);
+          this.handleMapClick({ longitude, latitude, clickedCoords });
+          const view = this.map!.getView();
+          view.setZoom(Math.max(4, view.getZoom() ?? 0));
+          view.setCenter(clickedCoords);
+          this.errorHandlerService.openSnackBar({
+            message: "Your location is marked on the map.",
+            type: SnackBarType.SUCCESS,
+            duration: 2500,
+          });
+        },
+        error => {
+          if (request !== this.locationRequest) return;
+          if (error.code === 1) {
+            this.locationError("Allow location access in your browser or device settings.");
+          } else if (error.code === 3) {
+            this.locationError("Finding your location timed out. Try again.");
+          } else {
+            this.locationError("Location unavailable. Check your device's location services.");
+          }
+        },
+        { timeout: 10000, maximumAge: 30000 }
+      );
+    } catch {
+      this.locationError("Your browser blocked location access.");
+    }
+  }
+
+  private locationError(message: string): void {
+    this.locating.set(false);
+    this.errorHandlerService.openSnackBar({
+      message: message + " You can also tap the map to place a pin.",
+      type: SnackBarType.ERROR,
+      duration: 8000,
+    });
   }
 
   public clearAllSelection() {
@@ -109,7 +174,7 @@ export class LocatorMapComponent implements AfterViewInit, OnDestroy {
       );
     });
     this.errorHandlerService.openSnackBar({
-      message: "All Marked Locations Cleared!",
+      message: "Selection cleared.",
       type: SnackBarType.SUCCESS,
       duration: 2000,
     });
@@ -208,8 +273,9 @@ export class LocatorMapComponent implements AfterViewInit, OnDestroy {
     this.mapService.flashMarker(markerFeature!, this.markerLayer, Color.RED);
     this.mapService.resetMapZoom();
     this.markedCount++;
+    this.entityMarked.emit();
     this.errorHandlerService.openSnackBar({
-      message: "Entity marked successfully!",
+      message: entity.name + " marked on the map.",
       type: SnackBarType.SUCCESS,
       duration: 2000,
     });

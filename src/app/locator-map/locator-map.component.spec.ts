@@ -9,8 +9,10 @@ import {combineLatest, Observable, of, Subject} from "rxjs";
 import {EntityService} from "../_service/entity/entity.service";
 import {ErrorHandlerService} from "../_service/error-handler/error-handler.service";
 
+const view = {getZoom: () => 1, setZoom: jasmine.createSpy(), setCenter: jasmine.createSpy()};
+const notifications = {openSnackBar: jasmine.createSpy()};
 const mockMapService = {
-  initMap: jasmine.createSpy('initMap').and.returnValue({} as any),
+  initMap: jasmine.createSpy('initMap').and.returnValue({getView: () => view}),
   createVectorSource: jasmine.createSpy('createVectorSource').and.returnValue({
     addFeatures: () => {
     }
@@ -74,7 +76,7 @@ describe('LocatorMapComponent', () => {
           {provide: DistanceService, useValue: mockDistanceService},
           {provide: StateService, useValue: mockStateService},
           {provide: EntityService, useValue: {entities$: of([])}},
-          {provide: ErrorHandlerService, useValue: ErrorHandlerService},
+          {provide: ErrorHandlerService, useValue: notifications},
         ],
       }).compileComponents();
     })
@@ -89,6 +91,49 @@ describe('LocatorMapComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('Your location', () => {
+    beforeEach(() => {
+      mockDistanceService.calculateDistanceOfMarkers.calls.reset();
+      notifications.openSnackBar.calls.reset();
+      view.setCenter.calls.reset();
+    });
+
+    it('requests once on demand and uses longitude then latitude for sorting', () => {
+      const request = spyOn(navigator.geolocation, 'getCurrentPosition');
+      expect(request).not.toHaveBeenCalled();
+      fixture.nativeElement.querySelector('.location-button').click();
+      component.locate();
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(component.locating()).toBeTrue();
+      request.calls.first().args[0]({coords: {longitude: 80, latitude: 7}} as GeolocationPosition);
+      expect(component.locating()).toBeFalse();
+      expect(view.setCenter).toHaveBeenCalled();
+      expect(mockDistanceService.calculateDistanceOfMarkers).toHaveBeenCalledWith(component.markers, 80, 7);
+    });
+
+    for (const [code, message] of [[1, 'Allow location'], [2, 'Location unavailable'], [3, 'timed out']] as const) {
+      it('keeps the pin and allows retry after ' + message, () => {
+        const request = spyOn(navigator.geolocation, 'getCurrentPosition');
+        component.locate();
+        request.calls.first().args[1]!({code} as GeolocationPositionError);
+        expect(component.locating()).toBeFalse();
+        expect(notifications.openSnackBar.calls.mostRecent().args[0].message).toContain(message);
+        expect(mockDistanceService.calculateDistanceOfMarkers).not.toHaveBeenCalled();
+        component.locate();
+        expect(request).toHaveBeenCalledTimes(2);
+      });
+    }
+
+    it('ignores a late location result after a manual selection', () => {
+      const request = spyOn(navigator.geolocation, 'getCurrentPosition');
+      component.locate();
+      mockMapService.mapClickSubject.next({longitude: 2, latitude: 3, clickedCoords: [1, 1]});
+      request.calls.first().args[0]({coords: {longitude: 80, latitude: 7}} as GeolocationPosition);
+      expect(view.setCenter).not.toHaveBeenCalled();
+      expect(mockDistanceService.calculateDistanceOfMarkers).toHaveBeenCalledOnceWith(component.markers, 2, 3);
+    });
   });
 
   it('should call initMap on ngAfterViewInit', () => {

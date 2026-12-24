@@ -6,7 +6,6 @@ import VectorLayer from "ol/layer/Vector";
 import VectorSource from "ol/source/Vector";
 import { Overlay } from "ol";
 import { transform } from "ol/proj";
-import { defaults as defaultControls } from "ol/control/defaults";
 import { Observable, Subject } from "rxjs";
 import { Options } from "ol/Overlay";
 import { unByKey } from "ol/Observable";
@@ -35,10 +34,11 @@ export class MapService {
   public initMap(): Map {
     this.map = new Map({
       target: "openlayers-map",
-      controls: defaultControls({ attribution: false }),
       layers: [
         new TileLayer({
-          source: new OSM(),
+          source: new OSM({
+            attributions: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+          }),
         }),
       ],
       view: new View({

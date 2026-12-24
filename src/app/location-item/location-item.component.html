@@ -1,18 +1,17 @@
 <mat-card class="mat-card">
     <mat-card-header>
       <div mat-card-avatar class="avatar">
-        <img [src]="'assets/icons/' + (availableIcons.includes(location.id) ? location.id : 'icon-generic-character') + '.svg'" alt="Chewbacca">
+        <img [src]="'assets/icons/' + (availableIcons.includes(location.id) ? location.id : 'icon-generic-character') + '.svg'" alt="">
       </div>
       <mat-card-title class="mat-card-title">{{location.name}}</mat-card-title>
       <mat-card-subtitle>{{location.species | titlecase}}</mat-card-subtitle>
-      <span class="spacer"></span>
       <div class="id">
         <span>{{id}}</span>
       </div>
     </mat-card-header>
     
     <div class="image-container">
-      <img class="mat-card-image" [src]="location.image" alt="image-{{location.id}}">
+      <img class="mat-card-image" [src]="location.image" [alt]="location.name" loading="lazy">
     </div>
     
     <mat-card-content>
@@ -40,14 +39,14 @@
           </div>
           <div class="main-info-item" matTooltip="Affiliations">
             <mat-icon>groups</mat-icon>
-            <span>{{ location.affiliations?.length }} Affiliations</span>
+            <span>{{ location.affiliations?.length || 0 }} {{ location.affiliations?.length === 1 ? 'Affiliation' : 'Affiliations' }}</span>
           </div>
         </div>
       </div>
     </mat-card-content>
     
-    <button mat-button class="show-more-btn" (click)="toggleExpanded()">
-      <span>{{ isExpanded ? 'Less info' : 'More info' }}</span>
+    <button mat-button class="show-more-btn" [attr.aria-expanded]="isExpanded" [disabled]="!location.affiliations?.length" (click)="toggleExpanded()">
+      <span>{{ !location.affiliations?.length ? 'No affiliations' : isExpanded ? 'Less info' : 'More info' }}</span>
       <mat-icon iconPositionEnd>{{ isExpanded ? 'expand_less' : 'expand_more' }}</mat-icon>
     </button>
     
@@ -62,11 +61,12 @@
 
     <mat-card-actions class="card-actions">
       <button class="secondary" mat-stroked-button (click)="handleMoreClick()">
-        <mat-icon>map</mat-icon>
+        <mat-icon>info_outline</mat-icon>
         Details
       </button>
-      <button class="primary" mat-raised-button color="primary" mat-button (click)="handleMarkOnMap()">
-        <mat-icon>info</mat-icon>
-        Mark on Map  </button>
+      <button class="primary" mat-raised-button color="primary" (click)="handleMarkOnMap()">
+        <mat-icon>map</mat-icon>
+        Mark on Map
+      </button>
     </mat-card-actions>
   </mat-card>

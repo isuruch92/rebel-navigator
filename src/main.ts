@@ -1,43 +1,15 @@
-import { importProvidersFrom, APP_INITIALIZER, provideZoneChangeDetection } from "@angular/core";
+import { provideAppInitializer, provideZoneChangeDetection } from "@angular/core";
 import { AppComponent } from "./app/app.component";
-import { BrowserModule, bootstrapApplication } from "@angular/platform-browser";
-import {
-  provideHttpClient,
-  withInterceptorsFromDi,
-} from "@angular/common/http";
-import { provideAnimations } from "@angular/platform-browser/animations";
-import { MatSnackBarModule } from "@angular/material/snack-bar";
-import { MatDialogModule } from "@angular/material/dialog";
+import { bootstrapApplication } from "@angular/platform-browser";
+import { provideHttpClient } from "@angular/common/http";
 import { provideRouter } from "@angular/router";
-
-// this is just for showing the splash screen
-export function loadCrucialData() {
-  return function () {
-    return delay(1500);
-  };
-}
-
-export function delay(delay: number) {
-  return function () {
-    return new Promise(function (resolve) {
-      setTimeout(resolve, delay);
-    });
-  };
-}
 
 bootstrapApplication(AppComponent, {
   providers: [
     provideZoneChangeDetection(),
-    {
-      provide: APP_INITIALIZER,
-      multi: true,
-      useFactory: loadCrucialData(),
-    },
-    importProvidersFrom(BrowserModule),
-    importProvidersFrom(MatSnackBarModule),
-    importProvidersFrom(MatDialogModule),
-    provideHttpClient(withInterceptorsFromDi()),
-    provideAnimations(),
+    // Keep the splash screen mounted while the Rebel Navigator intro plays.
+    provideAppInitializer(() => new Promise<void>(resolve => setTimeout(resolve, 1500))),
+    provideHttpClient(),
     provideRouter([
       {
         path: "dashboard",

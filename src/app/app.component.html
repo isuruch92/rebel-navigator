@@ -1,7 +1,4 @@
-<mat-sidenav-container class="sidenav-container">
-  <mat-sidenav-content>
-    <app-navbar></app-navbar>
-    <router-outlet></router-outlet>
-  </mat-sidenav-content>
-</mat-sidenav-container>
-<ng-container *ngIf="toggleChange$ | async"></ng-container>
+<app-navbar></app-navbar>
+<main>
+  <router-outlet></router-outlet>
+</main>

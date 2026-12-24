@@ -7,52 +7,52 @@
   </div>
   <mat-dialog-content class="mat-typography">
     <div class="content-body">
-      <img class="image" [src]="location.image" />
+      <img class="image" [src]="location.image" [alt]="location.name" />
 
       <div class="content">
         <div class="short-content">
           <div class="short-content-element">
-            <h3>{{ isMobile ? "Distance:" : "Distance to the User:" }}</h3>
+            <h3>Distance</h3>
             <p [roundDistance]="location.distance"></p>
           </div>
           <div class="short-content-element">
-            <h3>Height:</h3>
-            <p>{{ location.height }}</p>
+            <h3>Height</h3>
+            <p>{{ location.height }} m</p>
           </div>
           <div class="short-content-element" *ngIf="location.homeworld">
-            <h3>Home World:</h3>
+            <h3>Home World</h3>
             <p>{{ location.homeworld | sentenceCase }}</p>
           </div>
           <div class="short-content-element" *ngIf="location.mass">
-            <h3>Mass:</h3>
-            <p>{{ location.mass }}</p>
+            <h3>Mass</h3>
+            <p>{{ location.mass }} kg</p>
           </div>
           <div class="short-content-element" *ngIf="location.gender">
-            <h3>Gender:</h3>
+            <h3>Gender</h3>
             <p>{{ location.gender }}</p>
           </div>
           <div class="short-content-element" *ngIf="location.bornLocation">
-            <h3>Born Location:</h3>
+            <h3>Birthplace</h3>
             <p>{{ location.bornLocation | sentenceCase }}</p>
           </div>
           <div class="short-content-element" *ngIf="location.diedLocation">
-            <h3>Died Location:</h3>
+            <h3>Place of death</h3>
             <p>{{ location.diedLocation | sentenceCase }}</p>
           </div>
         </div>
 
         <ng-container *ngIf="location.affiliations?.length! > 0">
-          <h3>Affiliations:</h3>
+          <h3>Affiliations</h3>
           <p>{{ location.affiliations! | joinArray }}</p>
         </ng-container>
 
         <ng-container *ngIf="location.masters?.length! > 0">
-          <h3>Masters:</h3>
+          <h3>Masters</h3>
           <p>{{ location.masters! | joinArray }}</p>
         </ng-container>
 
         <ng-container *ngIf="location.apprentices?.length! > 0">
-          <h3>Apprentices:</h3>
+          <h3>Apprentices</h3>
           <p>{{ location.apprentices! | joinArray }}</p>
         </ng-container>
       </div>
@@ -61,5 +61,5 @@
 </ng-container>
 
 <mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-button mat-dialog-close>Close</button>
 </mat-dialog-actions>

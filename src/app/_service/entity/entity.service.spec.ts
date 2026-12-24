@@ -42,6 +42,16 @@ describe('EntityService', () => {
     flush();
   }));
 
+  it('shares a single entity request between the map and cards', () => {
+    const map = jasmine.createSpy('map');
+    const cards = jasmine.createSpy('cards');
+    service.entities$.subscribe(map);
+    service.entities$.subscribe(cards);
+    httpTestingController.expectOne(service['baseUrl']).flush([]);
+    expect(map).toHaveBeenCalledOnceWith([]);
+    expect(cards).toHaveBeenCalledOnceWith([]);
+  });
+
   it('returns bundled entities when the request fails', () => {
     const next = jasmine.createSpy('next');
     service.entities$.subscribe(next);

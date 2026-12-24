@@ -23,9 +23,6 @@ import { JoinArrayPipe } from "../_pipe/join-array.pipe";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LocationDetailComponent {
-  get isMobile() {
-    return window.innerWidth < 480;
-  }
 
   constructor(@Inject(MAT_DIALOG_DATA) public location: LocationListItem) {}
 }

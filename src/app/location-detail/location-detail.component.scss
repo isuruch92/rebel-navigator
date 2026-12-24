@@ -1,89 +1,55 @@
 .title-container {
   display: flex;
-  flex-direction: row;
   align-items: center;
+  justify-content: space-between;
+  padding-right: 24px;
+  gap: 12px;
+}
 
-  .title {
-    font-size: 24px;
-    flex: 1;
+.title {
+  font: 600 22px/1.25 "Poppins", sans-serif;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 
-    @media (min-width: 768px) {
-      margin-bottom: 16px;
-    }
-  }
-
-  .wiki {
-    margin: 0 24px;
-  }
+.wiki {
+  color: inherit;
+  text-underline-offset: 4px;
 }
 
 .content-body {
-  display: flex;
-  flex-direction: row;
-  gap: 40px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  overflow-wrap: anywhere;
+}
 
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 24px;
-  }
+.image {
+  width: 100%;
+  max-height: 48vh;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 10px;
+  background: #ededed;
+}
 
-  .image {
-    width: 300px;
-    height: 100%;
-    object-fit: cover;
-    box-shadow: 0 6px 12px #797878;
-    border-radius: 12px;
-    object-position: top;
+.short-content {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 12px;
+}
 
-    @media (max-width: 768px) {
-      width: 100%;
-      height: 320px;
-    }
-  }
+h3, p {
+  margin: 0;
+  font: 400 14px/1.55 "Poppins", sans-serif;
+}
 
-  .content {
-    h3 {
-      margin: 4px 0;
-      @media (max-width: 480px) {
-        font-size: 16px;
-      }
-    }
+h3 { font-weight: 600; }
+.content > h3 { margin-top: 16px; }
 
-    p {
-      margin: 4px 0;
-      @media (max-width: 480px) {
-        font-size: 14px;
-      }
-    }
-
-    .short-content {
-      display: grid;
-      gap: 16px;
-
-      @media (min-width: 1150px) {
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      }
-
-      @media (min-width: 1024px) and (max-width: 1149px) {
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      }
-
-      @media (min-width: 768px) and (max-width: 1023px) {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      }
-
-      @media (min-width: 600px) and (max-width: 767px) {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      }
-
-      @media (min-width: 450px) and (max-width: 599px) {
-        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-      }
-
-      @media (max-width: 449px) {
-        gap: 0;
-      }
-    }
-  }
+@media (max-width: 640px) {
+  .content-body { grid-template-columns: 1fr; gap: 16px; }
+  .image { height: 28vh; }
+  .title { font-size: 19px; }
 }

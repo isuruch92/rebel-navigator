@@ -22,7 +22,6 @@ export class MessageDecoderService {
     .pipe(
       switchMap((data: SecretMessage) => {
         const markers = this.decryptMessage(data.message);
-        this.handleSuccess("Secret fetched and decoded successfully!");
         return of(markers);
       }),
       catchError((error) => {
@@ -57,14 +56,6 @@ export class MessageDecoderService {
       message: this.errorHandlerService.getErrorMessage(error, customMessage),
       type: SnackBarType.ERROR,
       actionText: "Retry",
-    });
-  }
-
-  private handleSuccess(customMessage: string): void {
-    this.errorHandlerService.openSnackBar({
-      message: customMessage,
-      type: SnackBarType.SUCCESS,
-      duration: 3000,
     });
   }
 }

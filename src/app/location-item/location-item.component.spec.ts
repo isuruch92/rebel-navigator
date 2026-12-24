@@ -22,4 +22,27 @@ describe('LocationItemComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('keeps both action labels on one line in narrow cards', () => {
+    const host: HTMLElement = fixture.nativeElement;
+    for (const width of [260, 300, 320]) {
+      host.style.width = width + 'px';
+      const actions = host.querySelector<HTMLElement>('.card-actions')!;
+      expect(actions.scrollWidth).toBeLessThanOrEqual(actions.clientWidth);
+      const buttons = actions.querySelectorAll('button');
+      expect(buttons.length).toBe(2);
+      buttons.forEach(button => {
+        expect(getComputedStyle(button).whiteSpace).toBe('nowrap');
+        // Measure the label itself, excluding Material's ripple and focus overlay.
+        const label = button.querySelector('.mdc-button__label')!;
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const bounds = range.getBoundingClientRect();
+        const buttonBounds = button.getBoundingClientRect();
+        expect(bounds.left).toBeGreaterThanOrEqual(buttonBounds.left);
+        expect(bounds.right).toBeLessThanOrEqual(buttonBounds.right);
+        expect(range.getClientRects().length).toBe(1);
+      });
+    }
+  });
 });

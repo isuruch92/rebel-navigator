@@ -1,8 +1,9 @@
-<ng-container *ngIf="decodedMessage$ | async as markers">
-  <div class="map-container" [ngClass]="{'collapsed': mapCollapsed}">
-    <app-locator-map [markers]="markers"></app-locator-map>
+<ng-container *ngIf="decodedMessage$ | async as markers; else loading">
+  <div id="map-panel" class="map-container" [inert]="mapCollapsed" [ngClass]="{'collapsed': mapCollapsed}">
+    <app-locator-map (entityMarked)="mapCollapsed = false" [markers]="markers"></app-locator-map>
   </div>
-  <button class="map-toggle" (click)="toggleMap()">
+  <button class="map-toggle" aria-controls="map-panel" [attr.aria-expanded]="!mapCollapsed"
+          [attr.aria-label]="mapCollapsed ? 'Expand map' : 'Collapse map'" (click)="toggleMap()">
     <mat-icon *ngIf="mapCollapsed; else expandedIcon">keyboard_double_arrow_down</mat-icon>
     <ng-template #expandedIcon>
       <mat-icon>keyboard_double_arrow_up</mat-icon>
@@ -14,7 +15,11 @@
     *ngIf="locationList$ | async as locationList"
   >
     <ng-container *ngIf="locationList.length > 0; else noData">
-      <app-location-list [locationList]="locationList"></app-location-list>
+      @defer (on immediate) {
+        <app-location-list [locationList]="locationList"></app-location-list>
+      } @placeholder {
+        <p role="status">Loading locations…</p>
+      }
     </ng-container>
   </div>
 
@@ -22,8 +27,9 @@
     <div class="no-data-view">
       <div class="no-data-title">Begin your journey!</div>
       <div class="no-data-subtitle">
-        Mark your location by clicking on the map
+        Click or tap the map to find nearby characters
       </div>
     </div>
   </ng-template>
 </ng-container>
+<ng-template #loading><p class="no-data-view" role="status">Loading map…</p></ng-template>

@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { HttpClient, HttpErrorResponse } from "@angular/common/http";
-import { catchError, Observable, of, tap, throwError } from "rxjs";
+import { catchError, Observable, of, shareReplay, tap } from "rxjs";
 import { EntityDetails } from "../../_model/entity-details.model";
 import { ErrorHandlerService } from "../error-handler/error-handler.service";
 import { SnackBarType } from "../../_model/snackbar.model";
@@ -21,7 +21,8 @@ export class EntityService {
         // return throwError(error);
 
         return of(mockEntities);
-      })
+      }),
+      shareReplay({bufferSize: 1, refCount: true})
     );
 
   constructor(

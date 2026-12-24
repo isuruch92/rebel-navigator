@@ -2,7 +2,7 @@
   <div class="title-container">
     <h1 class="title" mat-dialog-title>{{ location.name }}</h1>
     <ng-container *ngIf="location.wiki">
-      <a class="wiki" [href]="location.wiki" target="_blank">Wiki</a>
+      <a class="wiki" [href]="location.wiki" target="_blank" rel="noopener noreferrer">Wiki</a>
     </ng-container>
   </div>
   <mat-dialog-content class="mat-typography">
@@ -41,17 +41,17 @@
           </div>
         </div>
 
-        <ng-container *ngIf="location?.affiliations?.length! > 0">
+        <ng-container *ngIf="location.affiliations?.length! > 0">
           <h3>Affiliations:</h3>
           <p>{{ location.affiliations! | joinArray }}</p>
         </ng-container>
 
-        <ng-container *ngIf="location?.masters?.length! > 0">
+        <ng-container *ngIf="location.masters?.length! > 0">
           <h3>Masters:</h3>
           <p>{{ location.masters! | joinArray }}</p>
         </ng-container>
 
-        <ng-container *ngIf="location?.apprentices?.length! > 0">
+        <ng-container *ngIf="location.apprentices?.length! > 0">
           <h3>Apprentices:</h3>
           <p>{{ location.apprentices! | joinArray }}</p>
         </ng-container>

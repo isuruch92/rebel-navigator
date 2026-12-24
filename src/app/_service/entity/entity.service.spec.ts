@@ -4,7 +4,7 @@ import {EntityService} from './entity.service';
 import {HttpClientTestingModule, HttpTestingController} from "@angular/common/http/testing";
 import {ErrorHandlerService} from "../error-handler/error-handler.service";
 import {MatSnackBar, MatSnackBarModule} from "@angular/material/snack-bar";
-import {SnackBarType} from "../../_model/snackbar.model";
+import {mockEntities as fallbackEntities} from './entity-mock';
 import {BrowserAnimationsModule} from "@angular/platform-browser/animations";
 
 describe('EntityService', () => {
@@ -42,28 +42,12 @@ describe('EntityService', () => {
     flush();
   }));
 
-  it('should handle error when entities fetching failed', fakeAsync(() => {
-    const errorHandlerService = TestBed.inject(ErrorHandlerService);
-    const errorMessage = 'Failed to retrieve the entities';
-    spyOn(errorHandlerService, 'getErrorMessage').and.returnValue(errorMessage);
-    spyOn(errorHandlerService, 'openSnackBar');
-
-    service.entities$.subscribe({
-      error: (error) => {
-        expect(error).toBeTruthy();
-      },
-    });
-
+  it('returns bundled entities when the request fails', () => {
+    const next = jasmine.createSpy('next');
+    service.entities$.subscribe(next);
     const req = httpTestingController.expectOne(service['baseUrl']);
     expect(req.request.method).toBe('GET');
-    req.error(new ErrorEvent('Network error'));
-
-    tick();
-
-    expect(errorHandlerService.openSnackBar).toHaveBeenCalledOnceWith({
-      message: errorMessage,
-      type: SnackBarType.ERROR,
-      actionText: 'Retry',
-    });
-  }));
+    req.error(new ProgressEvent('error'));
+    expect(next).toHaveBeenCalledOnceWith(fallbackEntities);
+  });
 });

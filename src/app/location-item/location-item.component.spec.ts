@@ -14,6 +14,8 @@ describe('LocationItemComponent', () => {
     });
     fixture = TestBed.createComponent(LocationItemComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('location', {id: 1, name: 'Entity 1', distance: 0});
+    fixture.componentRef.setInput('id', 1);
     fixture.detectChanges();
   });
 

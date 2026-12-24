@@ -216,7 +216,7 @@ export class LocatorMapComponent implements AfterViewInit, OnDestroy {
   }
 
   @HostListener("window:resize")
-  private onWindowResize(): void {
+  protected onWindowResize(): void {
     this.mapService.updateMap();
   }
 }

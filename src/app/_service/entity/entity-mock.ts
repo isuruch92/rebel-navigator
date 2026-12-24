@@ -1,4 +1,4 @@
-import { EntityDetails } from "src/app/_model/entity-details.model";
+import { EntityDetails } from "../../_model/entity-details.model";
 
 export const mockEntities: any[] = [
     {

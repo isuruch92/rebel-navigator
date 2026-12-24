@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, HostBinding } from "@angular/core";
-import { LocatorDashboardComponent } from "./locator-dashboard/locator-dashboard.component";
 import { NavbarComponent } from "./navbar/navbar.component";
 import { MatSidenavModule } from "@angular/material/sidenav";
 import { StateService } from "./_service/state/state.service";
@@ -16,7 +15,6 @@ import { RouterOutlet } from "@angular/router";
   imports: [
     RouterOutlet,
     NavbarComponent,
-    LocatorDashboardComponent,
     MatSidenavModule,
     AsyncPipe,
     NgIf,

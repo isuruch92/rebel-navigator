@@ -12,15 +12,15 @@
 // Define the palettes for your theme using the Material Design palettes available in palette.scss
 // (imported above). For each palette, you can optionally specify a default, lighter, and darker
 // hue. Available color palettes: https://material.io/design/color/
-$rebel-navigator-primary: mat.define-palette(mat.$indigo-palette);
-$rebel-navigator-accent: mat.define-palette(mat.$purple-palette, A200, A100, A400);
+$rebel-navigator-primary: mat.m2-define-palette(mat.$m2-indigo-palette);
+$rebel-navigator-accent: mat.m2-define-palette(mat.$m2-purple-palette, A200, A100, A400);
 
 // The warn palette is optional (defaults to red).
-$rebel-navigator-warn: mat.define-palette(mat.$red-palette);
+$rebel-navigator-warn: mat.m2-define-palette(mat.$m2-red-palette);
 
 // Create the theme object. A theme consists of configurations for individual
 // theming systems such as "color" or "typography".
-$rebel-navigator-theme: mat.define-light-theme((
+$rebel-navigator-theme: mat.m2-define-light-theme((
   color: (
     primary: $rebel-navigator-primary,
     accent: $rebel-navigator-accent,
@@ -28,7 +28,7 @@ $rebel-navigator-theme: mat.define-light-theme((
   )
 ));
 
-$rebel-navigator-theme-dark: mat.define-dark-theme((
+$rebel-navigator-theme-dark: mat.m2-define-dark-theme((
   color: (
     primary: $rebel-navigator-primary,
     accent: $rebel-navigator-accent,
@@ -53,21 +53,21 @@ body { margin: 0; font-family: "Poppins", sans-serif; }
 
 .mat-mdc-snack-bar-container {
   &.success-snackbar {
-    --mdc-snackbar-container-color: #61d866;
-    --mat-mdc-snack-bar-button-color: #000;
-    --mdc-snackbar-supporting-text-color: #000;
+    --mat-snack-bar-container-color: #61d866;
+    --mat-snack-bar-button-color: #000;
+    --mat-snack-bar-supporting-text-color: #000;
   }
 
   &.error-snackbar {
-    --mdc-snackbar-container-color: #ff5e5e;
-    --mat-mdc-snack-bar-button-color: #000;
-    --mdc-snackbar-supporting-text-color: #382f2f;
+    --mat-snack-bar-container-color: #ff5e5e;
+    --mat-snack-bar-button-color: #000;
+    --mat-snack-bar-supporting-text-color: #382f2f;
   }
 
   &.warning-snackbar {
-    --mdc-snackbar-container-color: #e9d964;
-    --mat-mdc-snack-bar-button-color: #000;
-    --mdc-snackbar-supporting-text-color: #000;
+    --mat-snack-bar-container-color: #e9d964;
+    --mat-snack-bar-button-color: #000;
+    --mat-snack-bar-supporting-text-color: #000;
   }
 }
 

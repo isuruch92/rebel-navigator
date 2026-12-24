@@ -16,6 +16,7 @@ const mockMapService = {
     }
   } as any),
   createVectorLayer: jasmine.createSpy('createVectorLayer').and.returnValue({
+    getSource: () => ({addFeature: jasmine.createSpy('addFeature')}),
     setSource: () => {
     }
   } as any),
@@ -54,6 +55,7 @@ const mockDistanceService = {
 };
 
 const mockStateService = {
+  markedEntity$: new Subject<number>(),
   emitSortedMarkers: jasmine.createSpy('emitSortedMarkers'),
 };
 
@@ -71,7 +73,7 @@ describe('LocatorMapComponent', () => {
           {provide: PopupService, useValue: mockPopupService},
           {provide: DistanceService, useValue: mockDistanceService},
           {provide: StateService, useValue: mockStateService},
-          {provide: EntityService, useValue: EntityService},
+          {provide: EntityService, useValue: {entities$: of([])}},
           {provide: ErrorHandlerService, useValue: ErrorHandlerService},
         ],
       }).compileComponents();
@@ -81,6 +83,7 @@ describe('LocatorMapComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(LocatorMapComponent);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('markers', []);
     fixture.detectChanges();
   });
 
@@ -113,19 +116,15 @@ describe('LocatorMapComponent', () => {
       ]
     };
 
-    const mapClickSubject = new Subject<any>();
-    spyOnProperty(mockMapService, 'mapClick$').and.returnValue(mockMapService.mapClick$);
+    mockMapService.mapClickSubject.next(mockEvent);
 
-    component.mapClick$.subscribe(() => {
-      expect((component as any).handleMapClick).toHaveBeenCalledWith(<any>mockEvent);
-      expect(mockMarkerService.removeCurrentMarker).toHaveBeenCalled();
-      expect(mockMarkerService.createMarkerFeature).toHaveBeenCalled();
-      expect(mockMarkerService.setCurrentMarker).toHaveBeenCalled();
-      expect(mockDistanceService.calculateDistanceOfMarkers).toHaveBeenCalled();
-      expect(mockStateService.emitSortedMarkers).toHaveBeenCalled();
-    });
-
-    mapClickSubject.next(mockEvent);
+    expect(mockMarkerService.removeCurrentMarker).toHaveBeenCalled();
+    expect(mockMarkerService.createMarkerFeature).toHaveBeenCalled();
+    expect(mockMarkerService.setCurrentMarker).toHaveBeenCalled();
+    expect(mockDistanceService.calculateDistanceOfMarkers).toHaveBeenCalledWith(
+      component.markers, mockEvent.longitude, mockEvent.latitude
+    );
+    expect(mockStateService.emitSortedMarkers).toHaveBeenCalledWith([]);
   });
 
   it('should call updateMap on window resize', () => {

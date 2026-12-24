@@ -30,18 +30,31 @@ export class PopupService {
   }
 
   public showPopup(coordinates: [number, number], marker: Marker, entity: EntityDetails): void {
-    this.popup.getElement()!.innerHTML = `
-      <div style="display: flex; align-items: center;">
-        <img src="assets/icons/${this.availableIcons.includes(entity.id) ? entity.id : 'icon-generic-character'}.svg"
-            alt="Icon" style="width: 24px; height: 24px; margin-right: 8px;">
-        <div>
-          <div style="font-weight: bold;">${entity.name}</div>
-          <div>ID: ${marker?.id}</div>
-          ${marker?.distance ? `<div>Distance: <span>${marker.distance.toFixed(2)} km</span></div>` : ''}
-        </div>
-      </div>
-    `;
+    const content = document.createElement('div');
+    content.style.cssText = 'display: flex; align-items: center;';
+    const icon = document.createElement('img');
+    const iconName = this.availableIcons.includes(entity.id) ? entity.id : 'icon-generic-character';
+    icon.src = `assets/icons/${iconName}.svg`;
+    icon.alt = 'Icon';
+    icon.style.cssText = 'width: 24px; height: 24px; margin-right: 8px;';
 
+    const details = document.createElement('div');
+    const name = document.createElement('div');
+    name.style.fontWeight = 'bold';
+    name.textContent = entity.name;
+    const id = document.createElement('div');
+    id.textContent = `ID: ${marker?.id}`;
+    details.append(name, id);
+    if (marker?.distance) {
+      const distance = document.createElement('div');
+      const value = document.createElement('span');
+      value.textContent = `${marker.distance.toFixed(2)} km`;
+      distance.append('Distance: ', value);
+      details.append(distance);
+    }
+
+    content.append(icon, details);
+    this.popup.getElement()!.replaceChildren(content);
     this.popup.setPosition(coordinates);
   }
 

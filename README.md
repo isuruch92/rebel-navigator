@@ -32,14 +32,15 @@
 
 - All in all, I tried to balance every aspect of the project as much as I can and surely had a lot of fun and learning doing it.
 
-##
+## Setup
 
+This project uses Angular 22. Use Node.js 24.15 or later in the 24.x line (tested with 24.24.0). Run `npm ci` to install the locked dependencies and `npm audit` to check for known vulnerabilities.
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 16.0.1.
+Angular 22.3 requires TypeScript 6.0.x. Keep Jasmine on 6.x while using Zone.js testing because Jasmine 7 makes the test functions read-only.
 
 ## Development server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Run `npm start` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
 
 ## Code scaffolding
 
@@ -47,11 +48,11 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+Run `npm run build` to build the project. The build artifacts will be stored in the `dist/` directory.
 
 ## Running unit tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npm test -- --watch=false --browsers=ChromeHeadless` to execute the unit tests via [Karma](https://karma-runner.github.io).
 
 ## Running end-to-end tests
 

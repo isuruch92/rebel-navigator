@@ -1,3 +1,4 @@
+import {mockMessage} from './message-mock';
 import {TestBed} from '@angular/core/testing';
 
 import {MessageDecoderService, SecretMessage} from './message-decoder.service';
@@ -61,17 +62,11 @@ describe('MessageDecoderService', () => {
     expect(result).toEqual([]);
   });
 
-  it('should handle error when API request fails', () => {
-    spyOn(service as any, 'handleError');
-    const message = 'Failed to retrieve the secret';
-
-    service.decodedMessage$.subscribe(() => {
-      fail('Should not emit');
-    }, (error) => {
-      expect((service as any).handleError).toHaveBeenCalledWith(error, <any>message);
-    });
-
+  it('decodes the bundled message when the request fails', () => {
+    const next = jasmine.createSpy('next');
+    service.decodedMessage$.subscribe(next);
     const req = httpTestingController.expectOne(service['baseUrl']);
-    req.error(new ErrorEvent('Error'), {status: 404, statusText: 'Not Found'});
+    req.flush(null, {status: 404, statusText: 'Not Found'});
+    expect(next).toHaveBeenCalledOnceWith(JSON.parse(atob(mockMessage.message)));
   });
 });

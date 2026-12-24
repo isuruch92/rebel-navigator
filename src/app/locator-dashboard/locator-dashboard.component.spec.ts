@@ -4,11 +4,12 @@ import { LocatorDashboardComponent } from "./locator-dashboard.component";
 import { StateService } from "../_service/state/state.service";
 import { EntityService } from "../_service/entity/entity.service";
 import { MessageDecoderService } from "../_service/message-decoder/message-decoder.service";
-import { of } from "rxjs";
+import { NEVER, of } from "rxjs";
 import { MatDialog } from "@angular/material/dialog";
 import { MatSnackBar } from "@angular/material/snack-bar";
 
 const mockStateService = {
+  markedEntity$: NEVER,
   sortedMarkers$: of([{ id: 1, lat: 100, long: 200 }]),
 };
 
